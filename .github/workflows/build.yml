@@ -1,5 +1,7 @@
 name: Build APK
 on: workflow_dispatch
+permissions:
+  contents: write
 env:
   ADMOB_APP_ID: ca-app-pub-4286008715494278~9292172551
 jobs:
@@ -31,9 +33,98 @@ jobs:
           sed -i 's#</activity>#<intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="com.hamo.rewards"/></intent-filter></activity>#' android/app/src/main/AndroidManifest.xml
           sed -i 's/minSdkVersion = 22/minSdkVersion = 23/' android/variables.gradle
           sed -i 's#</application>#<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="'"$ADMOB_APP_ID"'"/></application>#' android/app/src/main/AndroidManifest.xml
+          mkdir -p android/app/src/main/java/com/hamo/rewards
+          cat > android/app/src/main/java/com/hamo/rewards/MainActivity.java <<'EOF'
+          package com.hamo.rewards;
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+          import com.startapp.sdk.adsbase.StartAppAd;
+          import com.startapp.sdk.adsbase.StartAppSDK;
+          public class MainActivity extends BridgeActivity {
+            @Override public void onCreate(Bundle b) {
+              registerPlugin(StartIoPlugin.class);
+              super.onCreate(b);
+              StartAppSDK.init(this, "211236536", false);
+              StartAppAd.disableSplash();
+            }
+          }
+          EOF
+          cat > android/app/src/main/java/com/hamo/rewards/StartIoPlugin.java <<'EOF'
+          package com.hamo.rewards;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.view.Gravity;
+          import android.view.ViewGroup;
+          import android.widget.FrameLayout;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import com.startapp.sdk.ads.banner.Banner;
+          import com.startapp.sdk.adsbase.Ad;
+          import com.startapp.sdk.adsbase.StartAppAd;
+          import com.startapp.sdk.adsbase.StartAppSDK;
+          import com.startapp.sdk.adsbase.adlisteners.AdDisplayListener;
+          import com.startapp.sdk.adsbase.adlisteners.AdEventListener;
+          @CapacitorPlugin(name = "StartIo")
+          public class StartIoPlugin extends Plugin {
+            private Banner banner;
+            private void test(PluginCall c) { StartAppSDK.setTestAdsEnabled(c.getBoolean("test", true)); }
+            @PluginMethod public void showBanner(PluginCall c) {
+              getActivity().runOnUiThread(() -> {
+                test(c);
+                if (banner == null) {
+                  banner = new Banner(getActivity());
+                  FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+                  getActivity().addContentView(banner, p);
+                }
+                c.resolve();
+              });
+            }
+            @PluginMethod public void removeBanner(PluginCall c) {
+              getActivity().runOnUiThread(() -> {
+                if (banner != null) { ((ViewGroup) banner.getParent()).removeView(banner); banner = null; }
+                c.resolve();
+              });
+            }
+            @PluginMethod public void showInterstitial(PluginCall c) {
+              getActivity().runOnUiThread(() -> {
+                test(c);
+                final boolean[] done = {false};
+                final Runnable end = () -> { if (!done[0]) { done[0] = true; c.resolve(); } };
+                final Handler h = new Handler(Looper.getMainLooper());
+                final Runnable timeout = () -> end.run();
+                h.postDelayed(timeout, 8000);
+                final StartAppAd ad = new StartAppAd(getActivity());
+                ad.loadAd(new AdEventListener() {
+                  @Override public void onReceiveAd(Ad a) {
+                    if (done[0]) return;
+                    h.removeCallbacks(timeout);
+                    ad.showAd(new AdDisplayListener() {
+                      @Override public void adHidden(Ad x) { end.run(); }
+                      @Override public void adDisplayed(Ad x) {}
+                      @Override public void adClicked(Ad x) {}
+                      @Override public void adNotDisplayed(Ad x) { end.run(); }
+                    });
+                  }
+                  @Override public void onFailedToReceiveAd(Ad a) { h.removeCallbacks(timeout); end.run(); }
+                });
+              });
+            }
+          }
+          EOF
+          sed -i '/^dependencies {/a\    implementation "com.startapp:inapp-sdk:5.3.1"' android/app/build.gradle
+          sed -i 's#</application>#<meta-data android:name="com.startapp.sdk.APPLICATION_ID" android:value="211236536"/></application>#' android/app/src/main/AndroidManifest.xml
           npx cap sync android
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: hamo-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish release (fixed download link)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk HAMO-REWARDS.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest HAMO-REWARDS.apk --title "HAMO REWARDS" --notes "أحدث نسخة من التطبيق" --latest
