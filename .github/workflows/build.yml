@@ -13,6 +13,8 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: |
+          sudo apt-get update -y
+          sudo apt-get install -y imagemagick
           npm install
           mkdir -p www && cp index.html www/index.html
           npx cap add android
