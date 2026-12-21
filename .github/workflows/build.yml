@@ -1,7 +1,7 @@
 name: Build APK
 on: workflow_dispatch
 env:
-  ADMOB_APP_ID: ca-app-pub-3940256099942544~3347511713
+  ADMOB_APP_ID: ca-app-pub-4286008715494278~9292172551
 jobs:
   build:
     runs-on: ubuntu-latest
