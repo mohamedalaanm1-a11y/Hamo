@@ -1,5 +1,7 @@
 name: Build APK
 on: workflow_dispatch
+env:
+  ADMOB_APP_ID: ca-app-pub-3940256099942544~3347511713
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -27,6 +29,8 @@ jobs:
             cp $p/ic_launcher.png $p/ic_launcher_foreground.png
           done
           sed -i 's#</activity>#<intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="com.hamo.rewards"/></intent-filter></activity>#' android/app/src/main/AndroidManifest.xml
+          sed -i 's/minSdkVersion = 22/minSdkVersion = 23/' android/variables.gradle
+          sed -i 's#</application>#<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="'"$ADMOB_APP_ID"'"/></application>#' android/app/src/main/AndroidManifest.xml
           npx cap sync android
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
