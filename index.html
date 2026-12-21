@@ -17,7 +17,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,san
 h2,h3{margin:0}
 .logo{font-weight:900;font-size:26px;text-align:center;color:var(--pri);user-select:none;-webkit-user-select:none;letter-spacing:1px}
 .card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:16px;margin:12px 0}
-.big{background:linear-gradient(135deg,#6c2bd9,#a24bff);color:#fff;border:0}.big .n{font-size:44px;font-weight:900;line-height:1.1}
+.big{background:linear-gradient(135deg,var(--pri),var(--pri2,var(--pri)));color:#fff;border:0}.big .n{font-size:44px;font-weight:900;line-height:1.1}
 .row{display:flex;gap:10px;align-items:center}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button,select,input{font:inherit;color:inherit}
 .btn{background:var(--pri);color:#fff;border:0;border-radius:14px;padding:14px;font-weight:700;width:100%;cursor:pointer}
@@ -50,6 +50,18 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--l
 .dt{display:inline-block;margin:3px;padding:8px 10px;border-radius:8px;background:#fff;color:#222;border:2px solid #444;font-weight:700;direction:ltr}
 .chain{display:flex;flex-wrap:wrap;direction:ltr;background:var(--bg);border-radius:12px;padding:6px;min-height:50px}.hand{display:flex;flex-wrap:wrap}
 .t48{display:grid;place-items:center;aspect-ratio:1;border-radius:10px;font-weight:900;font-size:20px;color:#fff}
+:root[data-c="ocean"]{--bg:#0a1020;--card:#121a30;--ink:#eaf2ff;--mut:#8da0c4;--pri:#0ea5e9;--pri2:#6366f1;--acc:#fbbf24;--ln:#22304f}
+:root[data-c="purple"]{--bg:#150d28;--card:#21153d;--ink:#f3eeff;--mut:#a79cc8;--pri:#7c3aed;--pri2:#c026d3;--acc:#ffb703;--ln:#35265c}
+:root[data-c="sunset"]{--bg:#1a0f14;--card:#27161d;--ink:#fff1ec;--mut:#c9a39a;--pri:#f97316;--pri2:#e11d48;--acc:#fde047;--ln:#432531}
+:root[data-c="emerald"]{--bg:#07150f;--card:#0f2219;--ink:#e8fff3;--mut:#8fb9a2;--pri:#10b981;--pri2:#0891b2;--acc:#fcd34d;--ln:#1d3a2c}
+.dot{width:34px;height:34px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--ln);padding:0}
+.dot[data-c=ocean]{background:linear-gradient(135deg,#0ea5e9,#6366f1)}.dot[data-c=purple]{background:linear-gradient(135deg,#7c3aed,#c026d3)}
+.dot[data-c=sunset]{background:linear-gradient(135deg,#f97316,#e11d48)}.dot[data-c=emerald]{background:linear-gradient(135deg,#10b981,#0891b2)}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#app>*{animation:in .32s ease both}#app>*:nth-child(2){animation-delay:.04s}#app>*:nth-child(3){animation-delay:.08s}#app>*:nth-child(4){animation-delay:.12s}
+.btn,#nav button{transition:transform .12s,filter .12s}.btn:active,#nav button:active{transform:scale(.95);filter:brightness(1.12)}
+#nav button.on{color:var(--pri);font-weight:700}#nav button.on span{transform:translateY(-3px) scale(1.15)}#nav span{transition:transform .2s}
+#nav button:nth-child(3) span{background:linear-gradient(135deg,var(--pri),var(--pri2));border-radius:50%;width:48px;height:48px;display:grid;place-items:center;margin-top:-20px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -76,7 +88,7 @@ const ok=({data,error})=>{if(error)throw new Error(error.message);return data};
 const run=async f=>{try{return await f()}catch(e){toast('خطأ: '+e.message)}};
 const ovClose=()=>$('#ov').classList.remove('on');
 function ad(kind,cb){ // إعلان تجريبي: يُستبدل بـ AdMob داخل تطبيق Android
- if(S.ads&&S.ads[kind]===false)return cb();
+ if(kind!=='watch'&&S.ads&&S.ads[kind]===false)return cb();
  let n=3;$('#ovc').innerHTML='<h3>إعلان تجريبي</h3><p class="mut">هنا يظهر إعلان AdMob في تطبيق Android</p><h2 id="cd">3</h2>';$('#ov').classList.add('on');
  const h=setInterval(()=>{n--;if(n>0)$('#cd').textContent=n;else{clearInterval(h);ovClose();cb()}},1000)}
 
@@ -116,9 +128,9 @@ async function home(){
  await run(loadAll);
  app.innerHTML=head(0)+'<div class="row card"><div class="av" style="background-image:url(\''+esc(P.avatar||'')+'\')">'+(P.avatar?'':esc((P.name||'?')[0]))+'</div><div style="flex:1"><b>'+esc(P.name)+'</b><div class="mut">'+esc(P.email)+'<br>ID: <b>'+P.short_id+'</b></div></div><button class="btn o s" onclick="logout()">خروج</button></div>'+
  '<div class="card big"><div>رصيد النقاط</div><div class="n">'+W.points+'</div></div><div class="card"><div class="mut">القيمة المالية</div><h2>'+egp(W.points)+' جنيه</h2></div>'+
- '<button class="btn g" style="font-size:20px;padding:18px" onclick="games()">العب الآن</button>'+
+ '<button class="btn g" style="font-size:20px;padding:18px" onclick="games()">العب الآن</button>'+'<button class="btn" style="margin-top:10px;background:linear-gradient(135deg,#f59e0b,#ef4444)" onclick="adsScreen()">🎬 شاهد إعلان واكسب نقاط</button>'+
  '<div class="grid" style="margin-top:10px"><button class="btn" onclick="wheel()">عجلة الحظ</button><button class="btn" onclick="wallet()">المحفظة والسحب</button><button class="btn" onclick="invite()">دعوة الأصدقاء</button><button class="btn" onclick="hist()">سجل المعاملات</button><button class="btn g" style="grid-column:span 2" onclick="contests()">🏆 المسابقات</button></div>'+
- '<button class="btn o" style="margin-top:10px" onclick="location.href=\'https://wa.me/\'+S.support_wa">خدمة العملاء</button>';bindLogo()}
+ '<button class="btn o" style="margin-top:10px" onclick="location.href=\'https://wa.me/\'+S.support_wa">خدمة العملاء</button><div class="row" style="justify-content:center;margin-top:14px">'+['ocean','purple','sunset','emerald'].map(c=>'<button class="dot" data-c="'+c+'" onclick="setTheme(\''+c+'\')"></button>').join('')+'</div>';bindLogo()}
 
 /* ===== الألعاب (الخادم يحدد القواعد والنتيجة) ===== */
 let GAMES=[],G;
@@ -258,7 +270,7 @@ async function wallet(){
  await run(async()=>{await loadAll();const M=ok(await sb.from('withdrawals').select('*').order('created_at',{ascending:false}));
  const ST={pending:'قيد المراجعة',approved:'تمت الموافقة',paid:'تم التحويل',rejected:'مرفوض'};
  app.innerHTML=head(1)+'<div class="card big"><div>إجمالي النقاط</div><div class="n">'+W.points+'</div><div>= '+egp(W.points)+' جنيه</div></div>'+
- '<div class="card grid"><div class="mut">من الألعاب<br><b>'+W.game_pts+'</b></div><div class="mut">من العجلة<br><b>'+W.wheel_pts+'</b></div><div class="mut">الإحالات<br><b>'+W.ref_pts+'</b></div><div class="mut">عمولات<br><b>'+W.comm_pts+'</b></div></div>'+
+ '<div class="card grid"><div class="mut">من الألعاب<br><b>'+W.game_pts+'</b></div><div class="mut">من العجلة<br><b>'+W.wheel_pts+'</b></div><div class="mut">الإحالات<br><b>'+W.ref_pts+'</b></div><div class="mut">عمولات<br><b>'+W.comm_pts+'</b></div><div class="mut">من الإعلانات<br><b>'+(W.ad_pts||0)+'</b></div></div>'+
  '<div class="card"><h3>طلب سحب</h3><p class="mut">الحد الأدنى '+S.min_withdraw+' نقطة. المتاح: '+W.points+'</p><input id="wp" type="number" inputmode="numeric" placeholder="عدد النقاط" oninput="$(\'#wa\').textContent=egp(+this.value||0)"><p>المبلغ: <b id="wa">0.00</b> جنيه</p><input id="wn" inputmode="numeric" placeholder="رقم المحفظة 01xxxxxxxxx"><select id="wm"><option>Vodafone Cash</option><option>Orange Cash</option><option>WE Cash</option><option>Etisalat Cash</option></select><button class="btn" onclick="withdraw()">تقديم طلب السحب</button></div>'+
  '<div class="card"><h3>طلباتي</h3>'+(M.length?M.map(w=>'<div class="tx"><span>'+w.points+' نقطة · '+w.method+'</span><span class="badge">'+ST[w.status]+'</span></div>').join(''):'<p class="mut">لا توجد طلبات بعد.</p>')+'</div>';bindLogo()})}
 async function withdraw(){
@@ -300,8 +312,8 @@ async function admin(tab){$('#nav').style.display='none';
    h=GS.map(g=>'<div class="card"><b>'+esc(g.title||g.name)+'</b> <span class="badge">'+g.id+'</span><label style="display:block"><input type="checkbox" id="ga'+g.id+'" style="width:auto" '+(g.active?'checked':'')+'> مفعّلة</label><input id="gt'+g.id+'" value="'+esc(g.title||'')+'" placeholder="الاسم"><input id="gw'+g.id+'" type="number" step="0.5" value="'+(g.win_points??'')+'" placeholder="نقاط الفوز (فارغ = الافتراضي)"><input id="gd'+g.id+'" type="number" step="0.1" value="'+(g.difficulty??1)+'" placeholder="الصعوبة من 0.3 إلى 3"><button class="btn s" onclick="gmSave('+g.id+')">حفظ</button></div>').join('')}
   if(tab==='ct'){const C=ok(await sb.from('contests').select('*,contest_winners(count)').order('id',{ascending:false}));
    h='<div class="card"><h3>مسابقة جديدة</h3><input id="cn" placeholder="عنوان المسابقة"><input id="cd" placeholder="وصف"><select id="ck"><option value="referrals">دعوة أشخاص جدد</option><option value="level">الوصول لمستوى</option><option value="wins">عدد مرات الفوز</option><option value="points">جمع نقاط</option></select><input id="ct" type="number" placeholder="الهدف (مثلاً 3 أو 120)"><select id="cg"><option value="">أي لعبة</option>'+GAMES.map(g=>'<option value="'+g.id+'">'+esc(g.title||g.name)+'</option>').join('')+'</select><input id="cw" type="number" placeholder="عدد الفائزين" value="1"><input id="cp" placeholder="الجائزة (نص)"><input id="cpp" type="number" placeholder="نقاط جائزة تلقائية (اختياري)"><label class="mut">تاريخ الانتهاء (اختياري)</label><input id="ce" type="date"><button class="btn" onclick="ctSave()">إنشاء</button></div>'+C.map(c=>'<div class="card"><b>'+esc(c.title)+'</b> <span class="badge">'+(c.active?'نشطة':'مغلقة')+'</span><div class="mut">'+c.kind+' · الهدف '+c.target+' · الفائزون '+(c.contest_winners[0]?c.contest_winners[0].count:0)+' / '+c.max_winners+'</div><div class="tabs" style="margin-top:8px"><button class="btn s" onclick="ctWin('+c.id+')">الفائزون</button><button class="btn s o" onclick="ctMax('+c.id+','+c.max_winners+')">عدد الفائزين</button><button class="btn s '+(c.active?'bad':'ok')+'" onclick="ctTog('+c.id+','+(!c.active)+')">'+(c.active?'إغلاق':'تفعيل')+'</button></div></div>').join('')}
-  if(tab==='set'){const f=[['rate','قيمة النقطة (ج)'],['min_withdraw','الحد الأدنى للسحب'],['win_points','نقاط الفوز'],['wheel_max','أقصى جائزة للعجلة'],['ref_pct','نسبة الإحالة %'],['ref_bonus','نقاط التسجيل بالدعوة'],['support_wa','رقم خدمة العملاء (واتساب)']];
-   h='<div class="card">'+f.map(x=>'<label class="mut">'+x[1]+'</label><input id="s_'+x[0]+'" value="'+esc(S[x[0]])+'">').join('')+'<label><input type="checkbox" id="s_withdraw_on" style="width:auto" '+(S.withdraw_on?'checked':'')+'> السحب مفعّل</label><br><label><input type="checkbox" id="s_game_on" style="width:auto" '+(S.game_on?'checked':'')+'> اللعبة مفعّلة</label><br><label><input type="checkbox" id="s_adL" style="width:auto" '+(S.ads.level?'checked':'')+'> إعلان نهاية المستوى</label><br><label><input type="checkbox" id="s_adW" style="width:auto" '+(S.ads.wheel?'checked':'')+'> إعلان العجلة (يتطلب AdMob حقيقي)</label><button class="btn" style="margin-top:10px" onclick="setSave()">حفظ الإعدادات</button></div>'}
+  if(tab==='set'){const f=[['rate','قيمة النقطة (ج)'],['min_withdraw','الحد الأدنى للسحب'],['win_points','نقاط الفوز'],['wheel_max','أقصى جائزة للعجلة'],['ad_reward','نقاط كل إعلان'],['ad_daily_limit','أقصى إعلانات يومياً للمستخدم'],['ad_cooldown','الانتظار بين إعلانين (ثانية)'],['ref_pct','نسبة الإحالة %'],['ref_bonus','نقاط التسجيل بالدعوة'],['support_wa','رقم خدمة العملاء (واتساب)']];
+   h='<div class="card">'+f.map(x=>'<label class="mut">'+x[1]+'</label><input id="s_'+x[0]+'" value="'+esc(S[x[0]])+'">').join('')+'<label><input type="checkbox" id="s_withdraw_on" style="width:auto" '+(S.withdraw_on?'checked':'')+'> السحب مفعّل</label><br><label><input type="checkbox" id="s_game_on" style="width:auto" '+(S.game_on?'checked':'')+'> اللعبة مفعّلة</label><br><label><input type="checkbox" id="s_adL" style="width:auto" '+(S.ads.level?'checked':'')+'> إعلان نهاية المستوى</label><br><label><input type="checkbox" id="s_adW" style="width:auto" '+(S.ads.wheel?'checked':'')+'> إعلان العجلة (يتطلب AdMob حقيقي)</label><br><label><input type="checkbox" id="s_adV" style="width:auto" '+(S.ads.watch?'checked':'')+'> إعلانات المشاهدة تتطلب تحقق AdMob حقيقي</label><button class="btn" style="margin-top:10px" onclick="setSave()">حفظ الإعدادات</button></div>'}
   app.innerHTML='<div class="row" style="justify-content:space-between"><h2>لوحة المطور</h2><button class="btn o s" onclick="logout()">خروج</button></div><div class="tabs" style="margin:10px 0">'+tabs.map(t=>'<span class="pill '+(t[0]===tab?'on':'')+'" onclick="admin(\''+t[0]+'\')">'+t[1]+'</span>').join('')+'</div>'+h;
   if(tab==='us')usF('')})}
 async function wdSet(id,s){await run(async()=>{ok(await sb.rpc('admin_set_withdrawal',{id_:id,s}));admin('wd')})}
@@ -312,18 +324,19 @@ async function usTog(id,a){await run(async()=>{ok(await sb.rpc('admin_set_active
 function usAdj(id){$('#ovc').innerHTML='<h3>تعديل النقاط</h3><input id="aj" type="number" placeholder="عدد النقاط (سالب للخصم)"><input id="ar" placeholder="سبب التعديل"><button class="btn" onclick="ajGo(\''+id+'\')">تطبيق</button><button class="btn o" style="margin-top:8px" onclick="ovClose()">إلغاء</button>';$('#ov').classList.add('on')}
 async function ajGo(id){const v=+$('#aj').value,r=$('#ar').value.trim();if(!v||!r)return toast('أدخل العدد والسبب');await run(async()=>{ok(await sb.rpc('admin_adjust_points',{uid:id,delta:v,why:r}));ovClose();usF('')})}
 async function setSave(){
- await run(async()=>{const n=['rate','min_withdraw','win_points','wheel_max','ref_pct','ref_bonus'];
+ await run(async()=>{const n=['rate','min_withdraw','win_points','wheel_max','ref_pct','ref_bonus','ad_reward','ad_daily_limit','ad_cooldown'];
  for(const k of n){const v=parseFloat($('#s_'+k).value);if(!isNaN(v)&&v>=0)ok(await sb.rpc('admin_set_setting',{k,v}))}
  ok(await sb.rpc('admin_set_setting',{k:'support_wa',v:$('#s_support_wa').value.replace(/\D/g,'')}));
  ok(await sb.rpc('admin_set_setting',{k:'withdraw_on',v:$('#s_withdraw_on').checked}));
  ok(await sb.rpc('admin_set_setting',{k:'game_on',v:$('#s_game_on').checked}));
- ok(await sb.rpc('admin_set_setting',{k:'ads',v:{...S.ads,level:$('#s_adL').checked,wheel:$('#s_adW').checked}}));toast('تم الحفظ')})}
+ ok(await sb.rpc('admin_set_setting',{k:'ads',v:{...S.ads,level:$('#s_adL').checked,wheel:$('#s_adW').checked,watch:$('#s_adV').checked}}));toast('تم الحفظ')})}
 
 /* ===== التنقل والإشعارات ===== */
 let UN=0,NCH=null;
+let CUR='home';
 function drawNav(){const n=$('#nav');if(!P){n.style.display='none';return}
  n.style.display='flex';
- n.innerHTML=[['home()','🏠','الرئيسية'],['games()','🎮','الألعاب'],['contests()','🏆','المسابقات'],['wallet()','💰','المحفظة'],['notifs()','🔔','الإشعارات']].map(x=>'<button onclick="'+x[0]+'"><span>'+x[1]+(x[1]==='🔔'&&UN?'<i class="bd">'+UN+'</i>':'')+'</span>'+x[2]+'</button>').join('')}
+ n.innerHTML=[['home()','🏠','الرئيسية','home'],['games()','🎮','الألعاب','games'],['adsScreen()','🎬','إعلانات','adsScreen'],['wallet()','💰','المحفظة','wallet'],['notifs()','🔔','الإشعارات','notifs']].map(x=>'<button class="'+(CUR===x[3]?'on':'')+'" onclick="'+x[0]+'"><span>'+x[1]+(x[3]==='notifs'&&UN?'<i class="bd">'+UN+'</i>':'')+'</span>'+x[2]+'</button>').join('')}
 function sysNotify(t,b){try{if(NATIVE)Capacitor.Plugins.LocalNotifications.schedule({notifications:[{id:Math.floor(Math.random()*2e9),title:t,body:b}]});else if(window.Notification&&Notification.permission==='granted')new Notification(t,{body:b})}catch(e){}}
 async function subscribeN(){
  const {data:{user}}=await sb.auth.getUser();if(!user)return;
@@ -355,6 +368,18 @@ function ctMax(id,v){ask('عدد الفائزين',v,async x=>{await run(async()
 async function ctTog(id,a){await run(async()=>{ok(await sb.rpc('admin_upsert_contest',{p:{id,active:a}}));admin('ct')})}
 async function ctWin(id){await run(async()=>{const L=ok(await sb.from('contest_winners').select('*,profiles(name,email,short_id)').eq('contest_id',id).order('won_at'));
  $('#ovc').innerHTML='<h3>الفائزون ('+L.length+')</h3>'+(L.length?L.map(w=>'<div class="tx"><span>'+esc(w.profiles.name)+'<br><small class="mut">'+esc(w.profiles.email)+'</small></span><span>ID '+w.profiles.short_id+'</span></div>').join(''):'<p class="mut">لا يوجد فائزون بعد.</p>')+'<button class="btn o" style="margin-top:8px" onclick="ovClose()">إغلاق</button>';$('#ov').classList.add('on')})}
+
+/* ===== شاهد إعلان واكسب + الثيمات ===== */
+document.documentElement.dataset.c=localStorage.getItem('hamo_c')||'ocean';
+function setTheme(c){localStorage.setItem('hamo_c',c);document.documentElement.dataset.c=c;toast('تم تغيير اللون')}
+async function adsScreen(){
+ await run(async()=>{const s=ok(await sb.rpc('ad_status'));const full=s.used>=s.limit;
+ app.innerHTML=head(1)+'<div class="card big" style="text-align:center"><div style="font-size:54px">🎬</div><h2>شاهد إعلان واكسب</h2><div style="font-size:36px;font-weight:900;margin:6px 0">+'+s.reward+' نقطة</div><div>لكل إعلان</div></div><div class="card"><div class="row" style="justify-content:space-between"><span>مشاهدات اليوم</span><b>'+s.used+' / '+s.limit+'</b></div><div class="bar" style="margin-top:8px"><i style="width:'+Math.min(100,s.used/s.limit*100)+'%"></i></div></div><button class="btn g" id="wa2" style="font-size:20px;padding:18px" onclick="watchAd()" '+(full?'disabled':'')+'>'+(full?'انتهت محاولات اليوم':'▶ شاهد الإعلان')+'</button><p class="mut" style="text-align:center">الانتظار بين إعلانين: '+s.cooldown+' ثانية</p>';bindLogo()})}
+async function watchAd(){
+ $('#wa2').disabled=true;
+ await run(async()=>{const id=ok(await sb.rpc('new_ad_event',{k:'watch'}));
+  ad('watch',async()=>{try{const r=ok(await sb.rpc('watch_ad',{ad:id}));toast('🎉 +'+r.points+' نقطة')}catch(e){toast(e.message.includes('wait')?'انتظر قليلاً قبل الإعلان التالي':e.message.includes('limit')?'وصلت للحد اليومي':'خطأ: '+e.message)}adsScreen()})})}
+['home','games','contests','wallet','notifs','adsScreen'].forEach(n=>{const o=window[n];window[n]=function(...a){CUR=n;drawNav();return o.apply(this,a)}});
 
 booted=true;boot();
 </script>
