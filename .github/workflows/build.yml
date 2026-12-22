@@ -91,9 +91,10 @@ jobs:
               getActivity().runOnUiThread(() -> {
                 test(c);
                 final boolean[] done = {false};
-                final Runnable end = () -> { if (!done[0]) { done[0] = true; c.resolve(); } };
+                final String[] why = {"shown"};
+                final Runnable end = () -> { if (!done[0]) { done[0] = true; com.getcapacitor.JSObject o = new com.getcapacitor.JSObject(); o.put("r", why[0]); c.resolve(o); } };
                 final Handler h = new Handler(Looper.getMainLooper());
-                final Runnable timeout = () -> end.run();
+                final Runnable timeout = () -> { why[0] = "timeout"; end.run(); };
                 h.postDelayed(timeout, 8000);
                 final StartAppAd ad = new StartAppAd(getActivity());
                 ad.loadAd(new AdEventListener() {
@@ -104,10 +105,10 @@ jobs:
                       @Override public void adHidden(Ad x) { end.run(); }
                       @Override public void adDisplayed(Ad x) {}
                       @Override public void adClicked(Ad x) {}
-                      @Override public void adNotDisplayed(Ad x) { end.run(); }
+                      @Override public void adNotDisplayed(Ad x) { why[0] = "not displayed: " + (x == null ? "" : x.getErrorMessage()); end.run(); }
                     });
                   }
-                  @Override public void onFailedToReceiveAd(Ad a) { h.removeCallbacks(timeout); end.run(); }
+                  @Override public void onFailedToReceiveAd(Ad a) { why[0] = "no ad: " + (a == null ? "" : a.getErrorMessage()); h.removeCallbacks(timeout); end.run(); }
                 });
               });
             }
